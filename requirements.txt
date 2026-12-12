@@ -1,0 +1,23 @@
+# Simulator and tool-server environment (Python 3.12). robosuite and robocasa are installed from source: docs/setup.md.
+mcp<2
+mujoco==3.3.1
+numpy==2.2.5
+websockets
+httpx
+jsonschema
+openai
+pillow
+numba
+scipy
+pygame
+pyyaml
+pynput
+tqdm
+termcolor
+imageio
+h5py
+lxml
+hidapi
+tianshou
+gymnasium
+opencv-python-headless

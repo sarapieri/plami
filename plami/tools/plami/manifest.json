@@ -1,0 +1,15 @@
+{
+  "name": "plami",
+  "version": 1,
+  "arms": 1,
+  "supported_embodiments": [
+    "pandaomron",
+    "franka_robotiq"
+  ],
+  "description": "PLAMI tool interface: the basic RGB-D tools plus run_policy, check_policy, query_depth, stow_arm and check_reach, composed per toolset.",
+  "supported_arm_counts": [
+    1
+  ],
+  "ui": false,
+  "rgbd": true
+}

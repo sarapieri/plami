@@ -1,0 +1,14 @@
+Bootstrap: localimage
+From: __BASE_SIF__
+# The From: placeholder is filled from BASE_SIF (scripts/slurm/env.sh) by build_container.sbatch.
+
+%post
+    # Headless OpenGL for MuJoCo rendering: EGL (GPU) and OSMesa (software); X11 client libraries that OpenCV loads.
+    export DEBIAN_FRONTEND=noninteractive
+    apt-get update
+    apt-get install -y --no-install-recommends libegl1 libgl1 libglvnd0 libgles2 libosmesa6 libgbm1 libx11-6 libxext6 libsm6 libice6 mesa-utils-bin || true
+    apt-get install -y --no-install-recommends libegl1 libgl1 libglvnd0 libgles2 libosmesa6 libgbm1 libx11-6 libxext6 libsm6 libice6
+    rm -rf /var/lib/apt/lists/*
+
+%labels
+    plami image with headless OpenGL

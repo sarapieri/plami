@@ -1,0 +1,14 @@
+diff --git a/robocasa/models/fixtures/counter.py b/robocasa/models/fixtures/counter.py
+index ec83b29..b36e2d8 100644
+--- a/robocasa/models/fixtures/counter.py
++++ b/robocasa/models/fixtures/counter.py
+@@ -810,7 +810,8 @@ class Counter(ProcGenFixture):
+ 
+             if len(valid_geoms) > 0:
+                 # remove duplicates as needed
+-                valid_geoms = list(set(valid_geoms))
++                # set() order depends on memory addresses; keeping the found order makes a seed rebuild the same kitchen
++                valid_geoms = list(dict.fromkeys(valid_geoms))
+ 
+             for g in valid_geoms:
+                 top_pos = s2a(g.get("pos"))

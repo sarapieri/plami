@@ -1,0 +1,11 @@
+--- a/robolab/core/logging/recorder_manager.py
++++ b/robolab/core/logging/recorder_manager.py
+@@ -141,7 +141,7 @@
+             self._current_episode_index[env_id] = None
+ 
+         # Auto-flush configuration
+-        self._flush_interval: int = 500  # Flush every N steps (0 = disabled)
++        self._flush_interval: int = 0  # Flush every N steps (0 = disabled)
+         self._step_count: dict[int, int] = {}
+         for env_id in range(env.num_envs):
+             self._step_count[env_id] = 0

@@ -1,0 +1,41 @@
+This conversation drives a simulated {kind} through tool calls that return camera images.
+The summary replaces all earlier images and tool results; only the last turn survives
+verbatim, so the summary is the only record of everything seen before it. Alongside the
+sections above, carry these forward concretely, with numbers, not prose:
+
+1. Scene state now: for every object and fixture that matters, where it currently is
+   (world coordinates when you have them from [depth:query_depth or ]get_proprio, [box:with the extents
+   and plane normals you measured, ]otherwise its position relative to a named landmark or
+   another object). Note any object that has
+   been moved from where it started, any that is in a pose the task did not intend
+   (tipped, dropped, out of reach), and the state of articulated or switchable parts you
+   changed (door open or closed, drawer position, knob turned, button pressed and how many
+   times).
+2. Robot state now: [base:base position and yaw, ]gripper position and roll/pitch/yaw, [jaw:the
+   measured finger width, ][proprio:joints at their limit if any, ][stow:whether the arm is stowed (home or
+   clear) or was last moved by you[policy: or the policy], ]and whether the gripper is holding something
+   and what.
+3. Progress against the task: [policy:the atomic actions planned, in order, each with its status
+   (succeeded, in progress, failed), how many run_policy attempts the current one has used,
+   [manual:whether it is under manual control, ]and what the next call is.][nopolicy:which sub-goals are done and
+   verified (and with what evidence), which are in progress, and what the immediate next
+   physical action is.]
+4. What has already failed, and the diagnosis. Grasps that slipped or closed on nothing,
+   placements that missed or knocked something over, [manual:moves that stopped short and where,
+   ][nomanual:policy runs that stopped short and where the hand was,
+   ][policy:run_policy instructions that stalled or did the wrong thing (the exact phrasing and
+   the steps run), ]and explanations you have already ruled out. For each, say what you
+   concluded caused it, so the approach is not repeated verbatim. This is the most
+   valuable thing to preserve and the easiest to lose.
+[manual:5. Calibration learned by doing: approach heights and descent depths that worked, the
+   roll/pitch/yaw that aligned the jaws, [base:base poses that put a target within reach,
+   ]cameras that made a region legible. State them as usable numbers.
+]
+Be specific enough that the next turn can act without another look around: "mug at
+(3.12, -0.31, 0.93), bowl staged left of it, [base:base at (2.60, -0.40) yaw 90, ]gripper open
+and empty 8 cm above the mug; the first grasp at z=0.83 closed on air, 0.79 held", not
+"made progress on the objects".
+
+After compaction, before taking another physical action, observe the scene and read the robot state.
+Reconcile both with the summary; when they disagree, trust the fresh observations and
+revise the plan before moving the robot.

@@ -1,0 +1,29 @@
+diff --git a/robocasa/models/objects/objects.py b/robocasa/models/objects/objects.py
+index 413e8aa..28781b1 100644
+--- a/robocasa/models/objects/objects.py
++++ b/robocasa/models/objects/objects.py
+@@ -1,4 +1,5 @@
+ import os
++import tempfile
+ import time
+ import xml.etree.ElementTree as ET
+ 
+@@ -244,8 +245,17 @@ class MJCFObject(MujocoXMLObjectRobocasa):
+         # write modified xml (and make sure to postprocess any paths just in case)
+         xml_str = ET.tostring(root, encoding="utf8").decode("utf8")
+         xml_str = self.postprocess_model_xml(xml_str)
++        # the assets tree may be a read-only squashfs mount, so the temporary
++        # XML is written to the temp folder instead of next to the object. robosuite resolves relative file= paths
++        # against the folder of the XML it loads (MujocoXML.resolve_asset_dependency), so they are made absolute first.
++        root = ET.fromstring(xml_str)
++        for node in root.iter():
++            f_attr = node.get("file")
++            if f_attr is not None and not os.path.isabs(f_attr):
++                node.set("file", os.path.join(os.path.abspath(folder), f_attr))
++        xml_str = ET.tostring(root, encoding="utf8").decode("utf8")
+         time_str = str(time.time()).replace(".", "_")
+-        new_xml_path = os.path.join(folder, "{}_{}.xml".format(time_str, os.getpid()))
++        new_xml_path = os.path.join(tempfile.gettempdir(), "robocasa_{}_{}.xml".format(time_str, os.getpid()))
+         f = open(new_xml_path, "w")
+         f.write(xml_str)
+         f.close()

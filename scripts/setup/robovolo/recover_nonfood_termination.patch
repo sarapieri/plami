@@ -1,0 +1,24 @@
+--- a/robolab/tasks/robovolo/lh_recover_nonfood_in_bin.py
++++ b/robolab/tasks/robovolo/lh_recover_nonfood_in_bin.py
+@@ -34,10 +34,17 @@
+ @atomic
+ def _compound_success(env, env_id=None):
+     """Rubiks cube removed from bin AND all cans remain inside."""
+-    return (
+-        object_outside_of(env, object="rubiks_cube", container="bin_a04", require_gripper_detached=True, env_id=env_id)
+-        & object_in_container(env, object=["corn_can", "tuna_can", "green_beans_can"], container="bin_a04", logical="all", env_id=env_id)
+-    )
++    # Fixes an incorrect success: the cube starts on the bin's rim, which already counts as outside the bin.
++    from robolab.core.events.subtask_recorder import SubtaskCompletionRecorderTerm
++    import torch
++    rm = getattr(env, "recorder_manager", None)
++    term = rm.get_term(SubtaskCompletionRecorderTerm) if rm is not None and hasattr(rm, "get_term") else None
++    sms = getattr(term, "subtask_state_machines", None) or []
++    done = [bool(sms[i].is_complete()) if i < len(sms) else False for i in range(env.num_envs)]
++    cans = object_in_container(env, object=["corn_can", "tuna_can", "green_beans_can"], container="bin_a04", logical="all", env_id=env_id)
++    if env_id is not None:
++        return bool(done[env_id]) and bool(cans)
++    return torch.tensor(done, dtype=torch.bool, device=env.device) & cans
+ 
+ 
+ @configclass
